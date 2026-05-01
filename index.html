@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aria — Mi Plan de Inglés</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf8f9;
+  --surface: #ffffff;
+  --surface2: #fef0f4;
+  --border: rgba(220, 120, 150, 0.12);
+  --border2: rgba(220, 120, 150, 0.25);
+  --text: #2d1f25;
+  --muted: #9a7480;
+  --hint: #c9a8b4;
+  --pink: #e0527a;
+  --pink-light: #f472a0;
+  --pink-bg: rgba(224, 82, 122, 0.08);
+  --pink-bg2: rgba(224, 82, 122, 0.15);
+  --rose: #f9d0dc;
+  --rose2: #f4b8c9;
+  --mauve: #c77fa0;
+  --mauve-bg: rgba(199, 127, 160, 0.1);
+  --green: #4caf86;
+  --green-bg: rgba(76, 175, 134, 0.1);
+  --amber: #e8974a;
+  --amber-bg: rgba(232, 151, 74, 0.1);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 16px rgba(224,82,122,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* decorative blobs */
+body::before {
+  content: '';
+  position: fixed;
+  top: -80px; right: -80px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(244,114,160,0.13) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -60px; left: -60px;
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(224,82,122,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; }
+
+/* HEADER */
+.header {
+  padding: 2.5rem 1.5rem 2rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(249,208,220,0.3) 0%, transparent 100%);
+}
+.header-emoji { font-size: 2rem; margin-bottom: 8px; }
+.header-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--pink);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.header h1 em { font-style: italic; color: var(--pink); }
+.header-sub { font-size: 13px; color: var(--muted); }
+
+/* PROGRESS STRIP */
+.progress-wrap {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.prog-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.prog-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.prog-pct { font-size: 14px; font-weight: 700; color: var(--pink); }
+.prog-bar { height: 6px; background: var(--rose); border-radius: 6px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--pink-light)); border-radius: 6px; transition: width 0.5s ease; }
+.phase-pills { display: flex; gap: 8px; margin-top: 12px; }
+.ppill { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 8px; text-align: center; }
+.ppill .pn { font-size: 10px; color: var(--hint); margin-bottom: 2px; }
+.ppill .pv { font-size: 13px; font-weight: 700; color: var(--pink); }
+
+/* SCORE STRIP */
+.score-strip {
+  display: flex; gap: 8px; padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.score-strip::-webkit-scrollbar { display: none; }
+.sc { flex: 0 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 18px; text-align: center; box-shadow: var(--shadow); }
+.sc .v { font-family: 'Playfair Display', serif; font-size: 1.5rem; line-height: 1; color: var(--text); margin-bottom: 2px; }
+.sc .l { font-size: 10px; color: var(--hint); letter-spacing: 0.04em; }
+.sc.hl { background: var(--pink-bg2); border-color: var(--rose2); }
+.sc.hl .v { color: var(--pink); }
+
+/* TABS */
+.tabs-wrap {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  box-shadow: 0 2px 8px rgba(224,82,122,0.06);
+}
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 8px 0; -webkit-overflow-scrolling: touch; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 0 0 auto; padding: 7px 16px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid transparent; color: var(--hint);
+  background: transparent; transition: all 0.15s; white-space: nowrap;
+  font-family: 'Nunito', sans-serif;
+}
+.tab.active { background: var(--pink-bg2); border-color: var(--rose2); color: var(--pink); }
+.tab:hover:not(.active) { background: var(--surface2); color: var(--muted); }
+
+/* PANELS */
+.panel { display: none; padding: 1.5rem; }
+.panel.active { display: block; }
+
+/* SECTION LABEL */
+.sl { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hint); margin-bottom: 10px; margin-top: 1.75rem; }
+.sl:first-child { margin-top: 0; }
+
+/* PHASE BANNERS */
+.pbanner { border-radius: var(--radius); padding: 11px 15px; margin-bottom: 1rem; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.pbanner .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pb1 { background: var(--pink-bg); color: var(--pink); border: 1px solid var(--border2); }
+.pb1 .dot { background: var(--pink); }
+.pb2 { background: var(--mauve-bg); color: var(--mauve); border: 1px solid rgba(199,127,160,0.2); }
+.pb2 .dot { background: var(--mauve); }
+.pb3 { background: var(--green-bg); color: #2e7d5e; border: 1px solid rgba(76,175,134,0.2); }
+.pb3 .dot { background: var(--green); }
+
+/* MODULE CARDS */
+.mgrid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 1.5rem; }
+@media(min-width:600px){ .mgrid { grid-template-columns: 1fr 1fr; } }
+.mc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.2rem; box-shadow: var(--shadow); }
+.mc h3 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.mc .sub { font-size: 11px; color: var(--hint); margin-bottom: 10px; }
+.mc ul { padding-left: 15px; }
+.mc li { font-size: 12px; color: var(--muted); margin-bottom: 4px; line-height: 1.5; }
+.mc li strong { color: var(--text); font-weight: 600; }
+.mc-accent { border-left: 3px solid var(--pink); }
+.mc-accent2 { border-left: 3px solid var(--mauve); }
+.mc-accent3 { border-left: 3px solid var(--green); }
+
+/* HIGHLIGHT BOX */
+.focus-box { background: linear-gradient(135deg, rgba(249,208,220,0.5), rgba(244,114,160,0.08)); border: 1px solid var(--rose2); border-radius: var(--radius); padding: 1rem 1.2rem; margin-bottom: 1.25rem; }
+.focus-box .fb-title { font-size: 11px; font-weight: 700; color: var(--pink); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.focus-box p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.focus-box p strong { color: var(--text); }
+
+/* VOCAB TABLE */
+.tw { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 460px; }
+th { text-align: left; font-size: 10px; font-weight: 700; color: var(--hint); letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--border2); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; line-height: 1.5; }
+td:first-child { color: var(--text); font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+/* BADGES */
+.badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.bp { background: var(--pink-bg2); color: var(--pink); }
+.bm { background: var(--mauve-bg); color: var(--mauve); }
+.bg { background: var(--green-bg); color: #2e7d5e; }
+.ba { background: var(--amber-bg); color: var(--amber); }
+
+/* WRITING */
+.wb { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.2rem; margin-bottom: 10px; box-shadow: var(--shadow); }
+.wb h3 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.wb p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.ex { background: var(--surface2); border-left: 3px solid var(--rose2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 13px; margin-top: 10px; font-size: 12px; color: var(--muted); font-style: italic; line-height: 1.6; }
+
+/* TOOLS */
+.tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+@media(min-width:500px){ .tgrid { grid-template-columns: repeat(3,1fr); } }
+@media(min-width:700px){ .tgrid { grid-template-columns: repeat(4,1fr); } }
+.tc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 3px; box-shadow: var(--shadow); }
+.tn { font-size: 12px; font-weight: 700; color: var(--text); }
+.tr { font-size: 11px; color: var(--muted); line-height: 1.4; flex: 1; }
+.info { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 15px; font-size: 12px; color: var(--muted); margin-top: 1rem; line-height: 1.6; }
+.info strong { color: var(--text); font-weight: 600; }
+
+/* ══ TRACKER ══ */
+.tracker-layout { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media(min-width:700px){ .tracker-layout { grid-template-columns: 220px 1fr; } }
+
+.phase-nav { display: flex; gap: 6px; }
+@media(min-width:700px){ .phase-nav { flex-direction: column; } }
+
+.pnav-btn {
+  flex: 1; padding: 9px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--hint); font-size: 12px; font-weight: 600; cursor: pointer;
+  text-align: left; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-family: 'Nunito', sans-serif;
+}
+.pnav-btn.act1 { background: var(--pink-bg2); border-color: var(--rose2); color: var(--pink); }
+.pnav-btn.act2 { background: var(--mauve-bg); border-color: rgba(199,127,160,0.25); color: var(--mauve); }
+.pnav-btn.act3 { background: var(--green-bg); border-color: rgba(76,175,134,0.25); color: #2e7d5e; }
+.pnav-btn:hover:not(.act1):not(.act2):not(.act3) { background: var(--surface2); }
+.pnav-pct { font-size: 10px; opacity: 0.7; }
+
+.phase-content { display: none; }
+.phase-content.active { display: block; }
+
+.month-block { margin-bottom: 1.25rem; }
+.month-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 13px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); margin-bottom: 6px; box-shadow: var(--shadow);
+}
+.month-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.month-cnt { font-size: 11px; color: var(--hint); }
+
+.task-list { display: flex; flex-direction: column; gap: 4px; }
+.ti {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 13px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; transition: all 0.12s;
+  user-select: none;
+}
+.ti:hover { background: var(--surface2); border-color: var(--border2); }
+.ti.done { opacity: 0.5; }
+.ti.done .tt { text-decoration: line-through; color: var(--hint); }
+.tcb {
+  width: 17px; height: 17px; border-radius: 5px;
+  border: 1.5px solid var(--rose2); background: transparent;
+  flex-shrink: 0; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.ti.done .tcb { background: var(--pink); border-color: var(--pink); }
+.tick { display: none; width: 9px; height: 9px; }
+.ti.done .tick { display: block; }
+.tt { font-size: 12px; line-height: 1.5; color: var(--text); }
+.ttag { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 7px; border-radius: 20px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.tg-h { background: rgba(232,151,74,0.12); color: var(--amber); }
+.tg-d { background: var(--pink-bg); color: var(--pink); }
+.tg-w { background: var(--mauve-bg); color: var(--mauve); }
+.tg-m { background: var(--green-bg); color: #2e7d5e; }
+
+.alert-box { background: linear-gradient(135deg,rgba(249,208,220,0.6),rgba(244,184,201,0.3)); border: 1px solid var(--rose2); border-radius: var(--radius); padding: 11px 14px; margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 10px; }
+.alert-box p { font-size: 12px; color: var(--mauve); line-height: 1.5; }
+.alert-box p strong { color: var(--pink); }
+
+.reset-btn { display: block; margin: 1rem auto 0; padding: 7px 18px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--hint); font-size: 11px; font-weight: 600; cursor: pointer; font-family: 'Nunito', sans-serif; }
+.reset-btn:hover { color: var(--muted); background: var(--surface2); }
+
+.footer { text-align: center; padding: 2rem 1.5rem; font-size: 11px; color: var(--hint); border-top: 1px solid var(--border); margin-top: 1rem; }
+.footer span { color: var(--pink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <div class="header-emoji">🌸</div>
+  <div class="header-label">Plan personal · Mayo 2026 – Abril 2027</div>
+  <h1>El inglés de <em>Aria</em></h1>
+  <div class="header-sub">De cero absoluto a A2 — paso a paso, sin apuro, con amor ✨</div>
+</div>
+
+<div class="score-strip">
+  <div class="sc hl"><div class="v">Cero</div><div class="l">Nivel hoy</div></div>
+  <div class="sc"><div class="v">A2</div><div class="l">Meta</div></div>
+  <div class="sc"><div class="v">12</div><div class="l">Meses</div></div>
+  <div class="sc"><div class="v">30–60'</div><div class="l">Por día</div></div>
+  <div class="sc"><div class="v">70%</div><div class="l">Hablar/Escuchar</div></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="prog-row"><span class="prog-label">Mi progreso general 🌸</span><span class="prog-pct" id="gp-pct">0%</span></div>
+  <div class="prog-bar"><div class="prog-fill" id="gp-fill" style="width:0%"></div></div>
+  <div class="phase-pills">
+    <div class="ppill"><div class="pn">Fase 1</div><div class="pv" id="pp1">0%</div></div>
+    <div class="ppill"><div class="pn">Fase 2</div><div class="pv" id="pp2">0%</div></div>
+    <div class="ppill"><div class="pn">Fase 3</div><div class="pv" id="pp3">0%</div></div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="show('tracker',this)">Mi Tracker 🌸</button>
+    <button class="tab" onclick="show('fases',this)">Plan</button>
+    <button class="tab" onclick="show('vocab',this)">Vocabulario</button>
+    <button class="tab" onclick="show('speaking',this)">Speaking</button>
+    <button class="tab" onclick="show('writing',this)">Writing</button>
+    <button class="tab" onclick="show('tools',this)">Herramientas</button>
+  </div>
+</div>
+
+<!-- ══ TRACKER ══ -->
+<div id="p-tracker" class="panel active">
+  <div class="tracker-layout">
+    <div>
+      <div class="phase-nav">
+        <button class="pnav-btn act1" onclick="showPhase(1,this)"><span>Fase 1 · Mes 1–4</span><span class="pnav-pct" id="nav-p1">0%</span></button>
+        <button class="pnav-btn" onclick="showPhase(2,this)"><span>Fase 2 · Mes 5–8</span><span class="pnav-pct" id="nav-p2">0%</span></button>
+        <button class="pnav-btn" onclick="showPhase(3,this)"><span>Fase 3 · Mes 9–12</span><span class="pnav-pct" id="nav-p3">0%</span></button>
+      </div>
+    </div>
+    <div>
+      <!-- FASE 1 -->
+      <div id="phase-1" class="phase-content active">
+        <div class="alert-box"><p>🌷 Objetivo de esta fase: <strong>entender palabras básicas, saludar y presentarte en inglés.</strong> ¡Sin presión, cada día cuenta!</p></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Mayo 2026 — Mes 1</span><span class="month-cnt" id="cnt-m1"></span></div><div class="task-list" id="list-m1"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Junio 2026 — Mes 2</span><span class="month-cnt" id="cnt-m2"></span></div><div class="task-list" id="list-m2"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Julio 2026 — Mes 3</span><span class="month-cnt" id="cnt-m3"></span></div><div class="task-list" id="list-m3"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Agosto 2026 — Mes 4</span><span class="month-cnt" id="cnt-m4"></span></div><div class="task-list" id="list-m4"></div></div>
+      </div>
+      <!-- FASE 2 -->
+      <div id="phase-2" class="phase-content">
+        <div class="alert-box"><p>🌷 Objetivo de esta fase: <strong>mantener conversaciones simples, describir cosas y entender canciones y series básicas.</strong></p></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Setiembre 2026 — Mes 5</span><span class="month-cnt" id="cnt-m5"></span></div><div class="task-list" id="list-m5"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Octubre 2026 — Mes 6</span><span class="month-cnt" id="cnt-m6"></span></div><div class="task-list" id="list-m6"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Noviembre 2026 — Mes 7</span><span class="month-cnt" id="cnt-m7"></span></div><div class="task-list" id="list-m7"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Diciembre 2026 — Mes 8</span><span class="month-cnt" id="cnt-m8"></span></div><div class="task-list" id="list-m8"></div></div>
+      </div>
+      <!-- FASE 3 -->
+      <div id="phase-3" class="phase-content">
+        <div class="alert-box"><p>🌷 Objetivo final: <strong>alcanzar nivel A2 — comunicarte en situaciones cotidianas con confianza y naturalidad.</strong> ¡Ya casi!</p></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Enero 2027 — Mes 9</span><span class="month-cnt" id="cnt-m9"></span></div><div class="task-list" id="list-m9"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Febrero 2027 — Mes 10</span><span class="month-cnt" id="cnt-m10"></span></div><div class="task-list" id="list-m10"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Marzo 2027 — Mes 11</span><span class="month-cnt" id="cnt-m11"></span></div><div class="task-list" id="list-m11"></div></div>
+        <div class="month-block"><div class="month-header"><span class="month-title">Abril 2027 — Mes 12</span><span class="month-cnt" id="cnt-m12"></span></div><div class="task-list" id="list-m12"></div></div>
+      </div>
+      <button class="reset-btn" onclick="resetAll()">Reiniciar progreso</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PLAN ══ -->
+<div id="p-fases" class="panel">
+
+  <div class="focus-box">
+    <div class="fb-title">🎯 Enfoque del plan — 70% oído y voz · 30% escritura</div>
+    <p>Aria parte desde cero, así que la prioridad es <strong>escuchar mucho inglés real</strong>, repetirlo en voz alta y aprender vocabulario en bloques temáticos. La escritura es complemento — un pequeño diario personal para que las palabras se asienten.</p>
+  </div>
+
+  <div class="sl">Fase 1 — Primeras palabras · meses 1–4</div>
+  <div class="pbanner pb1"><span class="dot"></span>Objetivo: saludar, presentarte, decir colores, números y palabras de uso diario</div>
+  <div class="mgrid">
+    <div class="mc mc-accent">
+      <h3>Vocabulario base A1</h3>
+      <div class="sub">500 palabras esenciales — Anki</div>
+      <ul>
+        <li><strong>Saludos:</strong> Hello, Hi, Good morning, How are you?</li>
+        <li><strong>Números 1–100</strong> y colores</li>
+        <li><strong>Familia:</strong> mother, father, sister, brother</li>
+        <li><strong>Cuerpo:</strong> hand, eye, hair, mouth</li>
+        <li><strong>Casa:</strong> bedroom, kitchen, door, window</li>
+        <li>5 palabras nuevas/día con Anki</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent">
+      <h3>Listening — oído activo</h3>
+      <div class="sub">20 min/día — prioridad máxima</div>
+      <ul>
+        <li><strong>BBC Learning English</strong> — nivel principiante</li>
+        <li><strong>News in Levels</strong> nivel 1 siempre</li>
+        <li>Canciones en inglés: buscar la letra y seguirla</li>
+        <li>Cambiar YouTube a inglés con subtítulos en inglés</li>
+        <li>Escuchar sin traducir — que el oído se acostumbre</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent">
+      <h3>Speaking — hablar desde el día 1</h3>
+      <div class="sub">10 min/día — sin miedo</div>
+      <ul>
+        <li>Repetir en voz alta cada palabra nueva de Anki</li>
+        <li><strong>Shadowing:</strong> escuchar y repetir inmediatamente</li>
+        <li>Decir en inglés lo que ves: "This is a red chair"</li>
+        <li>Saludar en inglés todos los días al levantarse</li>
+        <li>Pronunciación con <strong>ELSA Speak</strong> — 5 min/día</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent">
+      <h3>Writing — pequeño diario</h3>
+      <div class="sub">5 min/día — sin presión</div>
+      <ul>
+        <li>3 oraciones simples en inglés sobre tu día</li>
+        <li>Usar solo vocabulario que ya conoces</li>
+        <li>Ejemplo: "Today I am happy. I ate pizza. I love my cat."</li>
+        <li>Sin diccionario — lo que sabes, lo que escribes</li>
+        <li>No importa si hay errores, ¡lo importante es hacerlo!</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sl">Fase 2 — Me comunico · meses 5–8</div>
+  <div class="pbanner pb2"><span class="dot"></span>Objetivo: describir personas, lugares y rutinas · entender canciones y series simples</div>
+  <div class="mgrid">
+    <div class="mc mc-accent2">
+      <h3>Grammar básica A1–A2</h3>
+      <div class="sub">Sin memorizar reglas — en contexto</div>
+      <ul>
+        <li><strong>Verbo To Be:</strong> I am, you are, she is</li>
+        <li><strong>Present simple:</strong> I eat, she works, they live</li>
+        <li><strong>There is / There are</strong></li>
+        <li><strong>Adjetivos:</strong> big, small, beautiful, tired</li>
+        <li><strong>Preguntas:</strong> What is your name? Where do you live?</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent2">
+      <h3>Listening avanzado A1</h3>
+      <div class="sub">Contenido que te guste — clave</div>
+      <ul>
+        <li>Series con subtítulos en inglés (no en español)</li>
+        <li><strong>Playphrase.me</strong> — frases de series favoritas</li>
+        <li>Podcasts para principiantes: <strong>Culips ESL</strong></li>
+        <li>Canciones: identificar palabras conocidas</li>
+        <li>Meta: entender el 40% sin subtítulos</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent2">
+      <h3>Speaking — conversación básica</h3>
+      <div class="sub">Sesame · 3x/semana · 15 min</div>
+      <ul>
+        <li>Empezar <strong>app.sesame.com</strong> — IA que conversa</li>
+        <li>Temas: tu día, tu familia, tus gustos</li>
+        <li>Describir fotos en inglés (empezar por 30 seg)</li>
+        <li>Practicar: "My name is Aria, I live in Lima…"</li>
+        <li>Meta: hablar 1 minuto sin parar</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent2">
+      <h3>Writing — frases conectadas</h3>
+      <div class="sub">Subir a 5 oraciones/día</div>
+      <ul>
+        <li>Describir tu día con conectores: and, but, because</li>
+        <li>Escribir sobre tu serie o canción favorita</li>
+        <li>Corregir con Claude — pide explicación del error</li>
+        <li>Ejemplo: "I watched a movie because I was bored. It was funny and I liked it a lot."</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sl">Fase 3 — Nivel A2 real · meses 9–12</div>
+  <div class="pbanner pb3"><span class="dot"></span>Objetivo: comunicarte con confianza en situaciones de la vida diaria en inglés</div>
+  <div class="mgrid">
+    <div class="mc mc-accent3">
+      <h3>Grammar A2 completa</h3>
+      <div class="sub">Más tiempos, más fluidez</div>
+      <ul>
+        <li><strong>Past simple:</strong> I went, she said, we ate</li>
+        <li><strong>Going to / will</strong> — planes y predicciones</li>
+        <li><strong>Comparativos:</strong> bigger, more beautiful</li>
+        <li><strong>Can / Can't</strong> — habilidades</li>
+        <li>Preguntas Wh-: Who, What, Where, When, Why</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent3">
+      <h3>Listening A2</h3>
+      <div class="sub">Contenido real sin subtítulos</div>
+      <ul>
+        <li>Series sin subtítulos por momentos cortos</li>
+        <li>News in Levels — nivel 2</li>
+        <li><strong>6 Minute English</strong> — BBC episodios A2</li>
+        <li>Meta: entender el 60% sin apoyo</li>
+        <li>Canciones: escribir la letra de oído</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent3">
+      <h3>Speaking A2 fluido</h3>
+      <div class="sub">Más temas, más confianza</div>
+      <ul>
+        <li>Conversaciones de 3–5 minutos en Sesame</li>
+        <li>Describir tu día completo en inglés</li>
+        <li>Hablar sobre opiniones: "I think…", "I love…"</li>
+        <li>Pronunciar con <strong>YouGlish</strong> — nativos reales</li>
+        <li>Meta: 3 min sin pausas largas</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent3">
+      <h3>Consolidación final</h3>
+      <div class="sub">Inglés integrado en tu vida</div>
+      <ul>
+        <li>Cambiar todo el celular y apps a inglés</li>
+        <li>Pensar en inglés 5 min al día</li>
+        <li>Escribir un párrafo de opinión/semana</li>
+        <li>Test de nivel Cambridge gratuito al final</li>
+        <li>Celebrar — ¡llegaste a A2! 🌸</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VOCABULARIO ══ -->
+<div id="p-vocab" class="panel">
+  <div class="sl">Bloques de vocabulario — nivel cero a A2</div>
+  <div class="focus-box">
+    <div class="fb-title">🌸 Cómo aprender vocabulario</div>
+    <p><strong>5 palabras nuevas/día</strong> con Anki. Escúchalas en YouGlish, repítelas en voz alta 3 veces y úsalas en una oración ese mismo día. La repetición espaciada hace que las recuerdes para siempre.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Bloque temático</th><th>Palabras clave</th><th>Mes</th><th>Enfoque</th></tr></thead>
+    <tbody>
+      <tr><td>Saludos y presentación</td><td>Hello, my name is, nice to meet you, how are you, I'm fine</td><td>1</td><td><span class="badge bp">Hablar</span></td></tr>
+      <tr><td>Números y colores</td><td>one–hundred, red, blue, green, pink, yellow, white, black</td><td>1</td><td><span class="badge bp">Escuchar</span></td></tr>
+      <tr><td>Familia y personas</td><td>mother, father, sister, boyfriend, friend, baby, husband</td><td>1–2</td><td><span class="badge bp">Hablar</span></td></tr>
+      <tr><td>Casa y objetos</td><td>bedroom, kitchen, sofa, table, door, window, bathroom</td><td>2</td><td><span class="badge bm">Escuchar</span></td></tr>
+      <tr><td>Comida y bebida</td><td>rice, chicken, water, coffee, bread, fruit, delicious, hungry</td><td>2–3</td><td><span class="badge bp">Hablar</span></td></tr>
+      <tr><td>Cuerpo y salud</td><td>hand, eye, hair, headache, tired, sick, doctor, feel good</td><td>3</td><td><span class="badge bm">Escuchar</span></td></tr>
+      <tr><td>Ropa y apariencia</td><td>dress, shirt, shoes, beautiful, cute, style, wear, fashion</td><td>3–4</td><td><span class="badge bp">Hablar</span></td></tr>
+      <tr><td>Emociones y sentimientos</td><td>happy, sad, excited, scared, nervous, bored, love, miss</td><td>4–5</td><td><span class="badge bp">Hablar</span></td></tr>
+      <tr><td>Ciudad y lugares</td><td>park, restaurant, mall, school, hospital, bus, street, near</td><td>5–6</td><td><span class="badge bm">Escuchar</span></td></tr>
+      <tr><td>Tiempo y clima</td><td>sunny, rainy, hot, cold, today, tomorrow, yesterday, weather</td><td>6–7</td><td><span class="badge bm">Escuchar</span></td></tr>
+      <tr><td>Rutina diaria</td><td>wake up, shower, eat breakfast, go to work, come home, sleep</td><td>7–8</td><td><span class="badge bp">Hablar</span></td></tr>
+      <tr><td>Opiniones y gustos</td><td>I love, I prefer, I think, my favorite, I don't like, amazing</td><td>8–12</td><td><span class="badge bp">Hablar</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ══ SPEAKING ══ -->
+<div id="p-speaking" class="panel">
+  <div class="sl">Plan de speaking — hablar desde el primer día</div>
+  <div class="focus-box">
+    <div class="fb-title">🌸 El secreto para hablar inglés</div>
+    <p>No esperes a saber mucho para hablar. <strong>Habla desde el día 1, aunque sean 3 palabras.</strong> El cerebro aprende hablando, no solo leyendo. El miedo se va con la práctica — ¡tú puedes!</p>
+  </div>
+  <div class="mgrid">
+    <div class="mc mc-accent">
+      <h3>Etapa 1 — Mi voz en inglés · mes 1–4</h3>
+      <div class="sub">5–10 min/día</div>
+      <ul>
+        <li>Repetir cada palabra nueva de Anki en voz alta</li>
+        <li><strong>Shadowing:</strong> escucha → pausa → repite</li>
+        <li>Decir en inglés lo que ves: "This is a pink flower"</li>
+        <li>Saludar en inglés cada mañana al espejo</li>
+        <li><strong>ELSA Speak:</strong> 5 min/día de pronunciación</li>
+        <li>Meta: pronunciar 100 palabras con confianza</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent2">
+      <h3>Etapa 2 — Conversación básica · mes 5–8</h3>
+      <div class="sub">Sesame · 3x/semana · 15 min</div>
+      <ul>
+        <li>Iniciar <strong>app.sesame.com</strong> — IA amigable</li>
+        <li>Hablar de: tu día, tu familia, qué te gusta</li>
+        <li>Describir fotos de 30 segundos a 1 minuto</li>
+        <li>Practicar frases: "I think…", "My favorite is…"</li>
+        <li>Grabarte con el celular y escucharte después</li>
+        <li>Meta: hablar 1–2 min sin parar</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent3">
+      <h3>Etapa 3 — Fluidez A2 · mes 9–12</h3>
+      <div class="sub">Más temas, más confianza</div>
+      <ul>
+        <li>Conversaciones 3–5 min sobre cualquier tema</li>
+        <li>Hablar sobre películas, series, viajes, sueños</li>
+        <li>Usar conectores: and, but, because, so</li>
+        <li><strong>YouGlish</strong> — escuchar pronunciación real</li>
+        <li>Meta: comunicarte en situaciones del día a día</li>
+      </ul>
+    </div>
+    <div class="mc mc-accent">
+      <h3>Pronunciación — tips clave</h3>
+      <div class="sub">Claridad sobre acento perfecto</div>
+      <ul>
+        <li>El <strong>th</strong> — lengua entre los dientes: "the", "this"</li>
+        <li>La <strong>r</strong> en inglés es suave, no vibrante</li>
+        <li>Sonidos <strong>sh</strong> y <strong>ch</strong>: "she", "cheese"</li>
+        <li>Silabas tónicas: PREsent vs preSENT</li>
+        <li>No busques acento perfecto — busca ser entendida</li>
+      </ul>
+    </div>
+  </div>
+  <div class="info">
+    <strong>Prompt para practicar con Claude:</strong> "Act as a friendly English teacher for a complete beginner. Let's have a simple conversation about [tema]. Speak very slowly and simply. If I make a mistake, correct me kindly and explain why with a simple example."
+  </div>
+</div>
+
+<!-- ══ WRITING ══ -->
+<div id="p-writing" class="panel">
+  <div class="sl">Plan de writing — pequeño y constante</div>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:1rem;">La escritura es el 30% del plan. No necesita ser perfecta — necesita ser constante. Cada día, aunque sean 3 oraciones 🌸</p>
+  <div class="wb"><h3>Diario personal — desde el día 1</h3><p>3 oraciones mínimo sobre tu día. Sin diccionario, sin presión. Escribe lo que sabes.</p><div class="ex">Today I am happy. I ate chicken with rice. I watched a movie with my family. I feel tired but good.</div></div>
+  <div class="wb"><h3>Describir cosas · mes 3–5</h3><p>Practica describir objetos, personas y lugares con adjetivos.</p><div class="ex">My bedroom is small but cozy. I have a pink bed and a white desk. My favorite thing is my lamp because it is beautiful.</div></div>
+  <div class="wb"><h3>Rutina diaria · mes 5–7</h3><p>Describe tu día usando present simple. Usa and, but, because.</p><div class="ex">I wake up at 7 am. I drink coffee because I love it. Then I go to work. I eat lunch with my friend. At night I watch series and study English.</div></div>
+  <div class="wb"><h3>Pasado y planes · mes 8–10</h3><p>Contar qué hiciste y qué vas a hacer. Past simple + going to.</p><div class="ex">Yesterday I went to the mall with my boyfriend. We ate pizza and it was delicious. Tomorrow I am going to study English for one hour.</div></div>
+  <div class="wb"><h3>Opiniones y gustos · mes 10–12</h3><p>Expresar lo que piensas y sientes. Tu voz en inglés.</p><div class="ex">I think learning English is hard but I love it. My favorite series is [nombre] because the story is amazing. I want to travel to London someday. I believe I can do it!</div></div>
+</div>
+
+<!-- ══ TOOLS ══ -->
+<div id="p-tools" class="panel">
+  <div class="sl">Herramientas principales</div>
+  <div class="tgrid">
+    <div class="tc"><div class="tn">Anki</div><div class="tr">Flashcards con repetición espaciada — 5 palabras/día</div><span class="badge bp" style="margin-top:6px;">Crítico</span></div>
+    <div class="tc"><div class="tn">ELSA Speak</div><div class="tr">Pronunciación con feedback de IA por fonema</div><span class="badge bp" style="margin-top:6px;">Diario</span></div>
+    <div class="tc"><div class="tn">BBC Learning English</div><div class="tr">Listening — episodios para principiantes</div><span class="badge bp" style="margin-top:6px;">Diario</span></div>
+    <div class="tc"><div class="tn">Sesame</div><div class="tr">Conversación con IA — hablar sin miedo</div><span class="badge bm" style="margin-top:6px;">3x/semana</span></div>
+  </div>
+  <div class="sl">Herramientas complementarias</div>
+  <div class="tgrid">
+    <div class="tc"><div class="tn">News in Levels</div><div class="tr">Noticias reales en nivel 1 — perfecto para empezar</div><span class="badge bm" style="margin-top:6px;">Nivel 1</span></div>
+    <div class="tc"><div class="tn">Playphrase.me</div><div class="tr">Frases reales de tus series y películas favoritas</div><span class="badge bm" style="margin-top:6px;">Desde mes 4</span></div>
+    <div class="tc"><div class="tn">YouGlish</div><div class="tr">Escucha cómo nativos pronuncian cualquier palabra</div><span class="badge bm" style="margin-top:6px;">Desde mes 3</span></div>
+    <div class="tc"><div class="tn">Culips ESL</div><div class="tr">Podcast para principiantes — conversaciones reales lentas</div><span class="badge bm" style="margin-top:6px;">Desde mes 5</span></div>
+    <div class="tc"><div class="tn">Claude</div><div class="tr">Profesor paciente: corrige tu writing y practica speaking</div><span class="badge bp" style="margin-top:6px;">Uso libre</span></div>
+    <div class="tc"><div class="tn">British Council</div><div class="tr">Ejercicios de grammar por nivel CEFR — gratis</div><span class="badge bg" style="margin-top:6px;">Desde mes 5</span></div>
+    <div class="tc"><div class="tn">Cambridge Test</div><div class="tr">Test de nivel gratuito al inicio y al final del plan</div><span class="badge bg" style="margin-top:6px;">Mes 1 y 12</span></div>
+    <div class="tc"><div class="tn">Duolingo</div><div class="tr">Gamificado — útil para mantener el hábito diario</div><span class="badge ba" style="margin-top:6px;">Apoyo</span></div>
+  </div>
+  <div class="info"><strong>Stack mínimo diario de Aria:</strong> Anki (5 palabras, 5 min) + Escuchar BBC o canción (15 min) + Shadowing en voz alta (5 min) + Diario personal (5 min). Total: 30 min. ¡Con amor y constancia se llega! 🌸</div>
+</div>
+
+</div><!-- /wrap -->
+
+<div class="footer">Hecho con 🌸 para <span>Aria</span> · Plan Inglés Cero → A2 · Mayo 2026 – Abril 2027</div>
+
+<script>
+const TASKS = {
+  m1:[
+    {id:'a1t1',text:'Instalar Anki y crear mi mazo de vocabulario',tag:'h'},
+    {id:'a1t2',text:'Instalar ELSA Speak y hacer mi diagnóstico de pronunciación',tag:'m'},
+    {id:'a1t3',text:'Aprender: Hello, Good morning, My name is, How are you, I\'m fine',tag:'d'},
+    {id:'a1t4',text:'Aprender los números del 1 al 20 con Anki',tag:'d'},
+    {id:'a1t5',text:'Aprender los colores básicos: red, blue, green, pink, yellow, white',tag:'d'},
+    {id:'a1t6',text:'Hacer shadowing: escuchar una frase y repetirla en voz alta',tag:'d'},
+    {id:'a1t7',text:'Empezar mi diario personal: 3 oraciones en inglés cada noche',tag:'d'},
+    {id:'a1t8',text:'Suscribirse a BBC Learning English y escuchar primer episodio',tag:'m'},
+    {id:'a1t9',text:'Cambiar YouTube a inglés con subtítulos en inglés',tag:'h'},
+    {id:'a1t10',text:'Meta: aprender 5 palabras nuevas cada día durante 7 días seguidos',tag:'m'},
+  ],
+  m2:[
+    {id:'a2t1',text:'Anki: 5 palabras/día — bloque: Familia y personas',tag:'d'},
+    {id:'a2t2',text:'Aprender vocabulario de la casa: bedroom, kitchen, bathroom, door',tag:'d'},
+    {id:'a2t3',text:'Escuchar BBC Learning English todos los días 15 min',tag:'d'},
+    {id:'a2t4',text:'Aprender los números del 20 al 100',tag:'w'},
+    {id:'a2t5',text:'Practicar en ELSA Speak 5 min/día — sonidos th y sh',tag:'d'},
+    {id:'a2t6',text:'Describir objetos de mi cuarto en inglés en voz alta: "This is a..."',tag:'d'},
+    {id:'a2t7',text:'Escribir diario personal: 3 oraciones sobre mi día',tag:'d'},
+    {id:'a2t8',text:'Buscar una canción en inglés que me guste y seguir la letra',tag:'w'},
+    {id:'a2t9',text:'News in Levels: escuchar 1 noticia de nivel 1 por día',tag:'d'},
+    {id:'a2t10',text:'Meta: poder presentarme completo en inglés (nombre, familia, ciudad)',tag:'m'},
+  ],
+  m3:[
+    {id:'a3t1',text:'Anki: 5 palabras/día — bloque: Comida y bebida',tag:'d'},
+    {id:'a3t2',text:'Aprender vocabulario del cuerpo: hand, eye, hair, mouth, heart',tag:'d'},
+    {id:'a3t3',text:'Instalar YouGlish para escuchar pronunciación de palabras nuevas',tag:'m'},
+    {id:'a3t4',text:'Shadowing con Playphrase.me — buscar frases de series que me gustan',tag:'w'},
+    {id:'a3t5',text:'Practicar el verbo To Be: I am, you are, she is, they are',tag:'w'},
+    {id:'a3t6',text:'Describir fotos en voz alta: "She is beautiful. She has brown hair."',tag:'d'},
+    {id:'a3t7',text:'Escribir diario: empezar a usar "and" y "but" en mis oraciones',tag:'d'},
+    {id:'a3t8',text:'BBC Learning English: completar 5 episodios para principiantes',tag:'m'},
+    {id:'a3t9',text:'Escuchar mi canción favorita en inglés e identificar 10 palabras conocidas',tag:'w'},
+    {id:'a3t10',text:'Meta: decir 20 oraciones simples en inglés de corrido sin parar',tag:'m'},
+  ],
+  m4:[
+    {id:'a4t1',text:'Anki: 5 palabras/día — bloque: Ropa y apariencia',tag:'d'},
+    {id:'a4t2',text:'Aprender adjetivos: big, small, beautiful, cute, funny, tired, happy',tag:'d'},
+    {id:'a4t3',text:'Registrarse en app.sesame.com — primer intento de conversación',tag:'m'},
+    {id:'a4t4',text:'Practicar: "My name is Aria. I live in Lima. I love..."',tag:'d'},
+    {id:'a4t5',text:'Present simple: I eat, she works, they live — practicar en voz alta',tag:'w'},
+    {id:'a4t6',text:'Escuchar una serie con subtítulos en inglés (no en español)',tag:'w'},
+    {id:'a4t7',text:'Escribir: describir mi cuarto o mi casa en inglés (5 oraciones)',tag:'w'},
+    {id:'a4t8',text:'ELSA Speak: 5 min/día — pronunciación de adjetivos',tag:'d'},
+    {id:'a4t9',text:'Meta: 150 palabras activas en Anki al cierre del mes',tag:'m'},
+    {id:'a4t10',text:'Meta: hablar 30 segundos seguidos en inglés sin parar',tag:'m'},
+  ],
+  m5:[
+    {id:'a5t1',text:'Anki: 5 palabras/día — bloque: Emociones y sentimientos',tag:'d'},
+    {id:'a5t2',text:'Sesame: 3 sesiones/semana × 15 min — hablar de mi día',tag:'w'},
+    {id:'a5t3',text:'Aprender preguntas Wh-: What, Where, Who, When, Why, How',tag:'w'},
+    {id:'a5t4',text:'Practicar There is / There are: "There is a cat. There are two books."',tag:'w'},
+    {id:'a5t5',text:'Escuchar Culips ESL Podcast — primer episodio para principiantes',tag:'w'},
+    {id:'a5t6',text:'Describir una foto de familia en inglés por 1 minuto',tag:'w'},
+    {id:'a5t7',text:'Escribir diario: 5 oraciones con and, but, because',tag:'d'},
+    {id:'a5t8',text:'Identificar palabras conocidas en mi serie favorita en inglés',tag:'w'},
+    {id:'a5t9',text:'Meta: responder "How are you?" de 3 formas distintas',tag:'m'},
+    {id:'a5t10',text:'Meta: 200 palabras activas en Anki',tag:'m'},
+  ],
+  m6:[
+    {id:'a6t1',text:'Anki: 5 palabras/día — bloque: Ciudad y lugares',tag:'d'},
+    {id:'a6t2',text:'Sesame: 3x/semana — hablar sobre mis gustos y mis sueños',tag:'w'},
+    {id:'a6t3',text:'Practicar can / can\'t: "I can dance. I can\'t speak Chinese."',tag:'w'},
+    {id:'a6t4',text:'Playphrase.me: buscar frases de mi serie favorita y repetirlas',tag:'w'},
+    {id:'a6t5',text:'Escuchar BBC 6 Minute English — episodios de nivel A1',tag:'d'},
+    {id:'a6t6',text:'Grabarme hablando 1 minuto en inglés y escucharme',tag:'m'},
+    {id:'a6t7',text:'Escribir sobre mi serie favorita: qué me gusta y por qué (5 oraciones)',tag:'w'},
+    {id:'a6t8',text:'Meta speaking: hablar 1 minuto seguido sin parar',tag:'m'},
+    {id:'a6t9',text:'Practicar frases de opinión: I think, I love, I prefer, My favorite is',tag:'w'},
+    {id:'a6t10',text:'Series: entender el 30% sin subtítulos al menos en 1 escena',tag:'m'},
+  ],
+  m7:[
+    {id:'a7t1',text:'Anki: 5 palabras/día — bloque: Tiempo y clima',tag:'d'},
+    {id:'a7t2',text:'Sesame: 3x/semana — describir lugares y personas',tag:'w'},
+    {id:'a7t3',text:'Aprender vocabulario de rutina: wake up, shower, have breakfast, go out',tag:'w'},
+    {id:'a7t4',text:'Practicar comparativos: bigger, more beautiful, better than',tag:'w'},
+    {id:'a7t5',text:'News in Levels: escuchar nivel 1 todos los días, algunos nivel 2',tag:'d'},
+    {id:'a7t6',text:'Describir mi rutina diaria completa en inglés en voz alta',tag:'w'},
+    {id:'a7t7',text:'Escribir: "A day in my life" — mi rutina en pasado y presente (6 oraciones)',tag:'w'},
+    {id:'a7t8',text:'Canción favorita: escribir la letra de oído (palabras que entiendo)',tag:'m'},
+    {id:'a7t9',text:'Meta: 280 palabras activas en Anki',tag:'m'},
+    {id:'a7t10',text:'Meta: conversación de 2 minutos en Sesame sin cambiar a español',tag:'m'},
+  ],
+  m8:[
+    {id:'a8t1',text:'Anki: 5 palabras/día — bloque: Rutina diaria',tag:'d'},
+    {id:'a8t2',text:'Aprender Past simple: I went, I ate, I saw, I said, I felt',tag:'w'},
+    {id:'a8t3',text:'Sesame: hablar sobre "lo que hice ayer" usando pasado',tag:'w'},
+    {id:'a8t4',text:'Hacer test de nivel gratuito en Cambridge English (primer chequeo)',tag:'m'},
+    {id:'a8t5',text:'Series: ver 1 escena corta sin subtítulos y entender la idea general',tag:'w'},
+    {id:'a8t6',text:'Practicar going to: "Tomorrow I am going to..."',tag:'w'},
+    {id:'a8t7',text:'Escribir: "Yesterday I..." — contar qué hice ayer en past simple (5 oraciones)',tag:'w'},
+    {id:'a8t8',text:'Grabarme: conversación de 2 min sobre mi día y escucharme',tag:'m'},
+    {id:'a8t9',text:'Meta: 350 palabras activas en Anki',tag:'m'},
+    {id:'a8t10',text:'Meta: entender el 40% de una conversación en inglés sin subtítulos',tag:'m'},
+  ],
+  m9:[
+    {id:'a9t1',text:'Anki: 5 palabras/día — bloque: Opiniones y gustos',tag:'d'},
+    {id:'a9t2',text:'Sesame: 3x/semana — hablar sobre planes futuros y sueños',tag:'w'},
+    {id:'a9t3',text:'Practicar Wh- questions con respuestas completas en voz alta',tag:'w'},
+    {id:'a9t4',text:'News in Levels: empezar nivel 2 de forma regular',tag:'d'},
+    {id:'a9t5',text:'BBC 6 Minute English: 5 episodios A2 con apuntes de vocabulario',tag:'w'},
+    {id:'a9t6',text:'Practicar: "What do you like? Why do you like it?" — en voz alta',tag:'d'},
+    {id:'a9t7',text:'Escribir un párrafo de opinión: "I think [serie/canción] is amazing because..."',tag:'w'},
+    {id:'a9t8',text:'Pensar en inglés 5 min al día: nombrar lo que ves en tu entorno',tag:'d'},
+    {id:'a9t9',text:'Meta: 420 palabras activas en Anki',tag:'m'},
+    {id:'a9t10',text:'Meta: conversación de 3 minutos sin pausa mayor a 5 segundos',tag:'m'},
+  ],
+  m10:[
+    {id:'a10t1',text:'Anki: repasar todo el vocabulario acumulado — eliminar las que ya dominas',tag:'w'},
+    {id:'a10t2',text:'Aprender preposiciones: in, on, at, next to, behind, between',tag:'w'},
+    {id:'a10t3',text:'Sesame: conversación sobre "mis sueños y lo que quiero lograr"',tag:'w'},
+    {id:'a10t4',text:'Series: ver 5 min sin subtítulos y resumir en inglés lo que pasó',tag:'w'},
+    {id:'a10t5',text:'Practicar: "I can...", "I could...", "I want to..." en contexto',tag:'w'},
+    {id:'a10t6',text:'Grabar: presentarme completo en inglés en 2 minutos (nombre, familia, gustos)',tag:'m'},
+    {id:'a10t7',text:'Escribir: "My dream trip" — describir un viaje que quiero hacer (7 oraciones)',tag:'w'},
+    {id:'a10t8',text:'British Council: ejercicios de grammar A1–A2 en línea',tag:'w'},
+    {id:'a10t9',text:'Meta: hablar de cualquier tema cotidiano por 3 minutos',tag:'m'},
+    {id:'a10t10',text:'Meta: 480 palabras activas en Anki',tag:'m'},
+  ],
+  m11:[
+    {id:'a11t1',text:'Repaso integral: vocabulario, gramática y pronunciación de los 10 meses',tag:'w'},
+    {id:'a11t2',text:'Sesame: conversación libre sobre cualquier tema que elijas',tag:'w'},
+    {id:'a11t3',text:'BBC Learning English: 5 episodios A2 con comprensión del 70%+',tag:'w'},
+    {id:'a11t4',text:'Describir 5 fotos distintas en inglés por 1 minuto cada una',tag:'w'},
+    {id:'a11t5',text:'Escribir: carta corta en inglés para alguien especial (7 oraciones)',tag:'m'},
+    {id:'a11t6',text:'Practicar responder preguntas en inglés rápido sin pensar en español',tag:'d'},
+    {id:'a11t7',text:'Canción favorita: aprender toda la letra de memoria y cantarla',tag:'m'},
+    {id:'a11t8',text:'Series: entender el 50% sin subtítulos en una escena completa',tag:'m'},
+    {id:'a11t9',text:'Meta: comunicarme en inglés en una situación cotidiana real',tag:'m'},
+    {id:'a11t10',text:'Meta: 530 palabras activas en Anki',tag:'m'},
+  ],
+  m12:[
+    {id:'a12t1',text:'Hacer test de nivel gratuito Cambridge English — verificar A2',tag:'m'},
+    {id:'a12t2',text:'Sesame: conversación final libre de 5 minutos sobre mi historia aprendiendo inglés',tag:'m'},
+    {id:'a12t3',text:'Grabar video de 2–3 minutos hablando en inglés sobre ti misma',tag:'m'},
+    {id:'a12t4',text:'Escribir: "Mi historia con el inglés" — párrafo final de 10 oraciones',tag:'m'},
+    {id:'a12t5',text:'Escuchar una canción en inglés y entender el 70% sin letra',tag:'m'},
+    {id:'a12t6',text:'Celebrar — ¡llegaste a A2! 🌸 Fecha especial con quien más quieres',tag:'m'},
+    {id:'a12t7',text:'Decidir siguiente meta: ¿B1? ¿Viajar a un país de habla inglesa?',tag:'m'},
+  ],
+};
+
+const PHASES={1:['m1','m2','m3','m4'],2:['m5','m6','m7','m8'],3:['m9','m10','m11','m12']};
+const TAGS={h:'Hábito',d:'Diario',w:'Semanal',m:'Hito'};
+let S={};
+try{S=JSON.parse(localStorage.getItem('aria-b1')||'{}');}catch(e){}
+function save(){try{localStorage.setItem('aria-b1',JSON.stringify(S));}catch(e){}}
+
+function render(){
+  Object.keys(TASKS).forEach(m=>{
+    const list=document.getElementById('list-'+m);
+    if(!list)return;
+    list.innerHTML='';
+    TASKS[m].forEach(t=>{
+      const done=!!S[t.id];
+      const el=document.createElement('div');
+      el.className='ti'+(done?' done':'');
+      el.innerHTML=`<div class="tcb"><svg class="tick" viewBox="0 0 9 9" fill="none"><path d="M1.5 4.5l2.5 2.5L7.5 1.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tt">${t.text}<span class="ttag tg-${t.tag}">${TAGS[t.tag]}</span></div>`;
+      el.addEventListener('click',()=>{S[t.id]=!S[t.id];save();render();});
+      list.appendChild(el);
+    });
+    const cnt=document.getElementById('cnt-'+m);
+    if(cnt){const d=TASKS[m].filter(t=>S[t.id]).length;cnt.textContent=d+'/'+TASKS[m].length;}
+  });
+  updateProg();
+}
+
+function updateProg(){
+  let tot=0,totD=0;
+  for(let p=1;p<=3;p++){
+    let pt=0,pd=0;
+    PHASES[p].forEach(m=>TASKS[m].forEach(t=>{pt++;tot++;if(S[t.id]){pd++;totD++;}}));
+    const pct=pt?Math.round(pd/pt*100):0;
+    document.getElementById('pp'+p).textContent=pct+'%';
+    document.getElementById('nav-p'+p).textContent=pct+'%';
+  }
+  const g=tot?Math.round(totD/tot*100):0;
+  document.getElementById('gp-pct').textContent=g+'%';
+  document.getElementById('gp-fill').style.width=g+'%';
+  Object.keys(TASKS).forEach(m=>{
+    const cnt=document.getElementById('cnt-'+m);
+    if(cnt){const d=TASKS[m].filter(t=>S[t.id]).length;cnt.textContent=d+'/'+TASKS[m].length;}
+  });
+}
+
+function show(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showPhase(n,el){
+  document.querySelectorAll('.pnav-btn').forEach(b=>b.classList.remove('act1','act2','act3'));
+  document.querySelectorAll('.phase-content').forEach(p=>p.classList.remove('active'));
+  el.classList.add('act'+n);
+  document.getElementById('phase-'+n).classList.add('active');
+}
+
+function resetAll(){
+  if(!confirm('¿Reiniciar todo el progreso de Aria? Esta acción no se puede deshacer 🌸'))return;
+  S={};save();render();
+}
+
+render();
+</script>
+</body>
+</html>
